@@ -76,9 +76,10 @@ const showResult = async(passed) => {
     }
     modalopen = true;
     try {
+        const text = await getString(passed ? 'hvpresultpassed' : 'hvpresultfailed', COMPONENT);
         const modal = await Modal.create({
             title: getString('hvpresulttitle', COMPONENT),
-            body: getString(passed ? 'hvpresultpassed' : 'hvpresultfailed', COMPONENT),
+            body: `<div class="fs-5">${text}</div>`,
             show: true,
             removeOnClose: true,
         });
