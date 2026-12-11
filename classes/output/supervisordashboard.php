@@ -92,7 +92,14 @@ class supervisordashboard implements renderable, templatable {
         }
         $data['supervisorteam'] = bookingshortcodes::supervisorteam(
             '',
-            ['reduced' => 1, 'cfinclude' => 'typen', 'perpage' => 10, 'futureonly' => 1],
+            [
+                'reduced' => 1,
+                'cfinclude' => 'typen',
+                'perpage' => 10,
+                'futureonly' => 1,
+                // The first option of the select customfield "typen" is E-Learning, which is not shown here.
+                'typen-not' => '1',
+            ],
             null,
             $env,
             $next
