@@ -89,6 +89,7 @@ class admindashboard implements renderable, templatable {
             '',
             [
                 'columns' => 'fullname, targets, rulename, statussortkey, timecreated, timemodified, actions',
+                'filter' => 'completed,rulename,status',
                 'noheading' => 1,
             ],
             null,
