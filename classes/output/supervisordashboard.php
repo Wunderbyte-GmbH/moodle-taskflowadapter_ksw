@@ -110,7 +110,7 @@ class supervisordashboard implements renderable, templatable {
             '',
             [
                     'columns' => 'fullname,targets,statussortkey,info',
-                    'filter' => 'completed,rulename,status',
+                    'filter' => 'rulename,status',
                     'deputyselect' => 1,
                     'noheading' => 1,
             ],
