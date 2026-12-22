@@ -91,9 +91,15 @@
                {{! Filters (left) and search (right) in one row. The space between them adapts to the width.
                     Below lg the filters take the full width and the search goes underneath. }}
                <div class="tuines-filterrow d-flex flex-wrap align-items-end justify-content-between mb-3">
+                    {{! The search comes first in the markup and is shown after the filters (order-2): wunderbyte_table
+                        binds the table search to the first "input.search" of the container, and every filter
+                        dropdown holds an "input.search" of its own. }}
+                    <div class="order-2 ms-lg-auto ml-lg-auto">
+                         {{> local_wunderbyte_table/component_search }}
+                    </div>
                     {{#filter}}
                     {{! The filters are a named region (MUSI-965, PDF 67). The aside tag stays for the CSS and JS. }}
-                    <aside role="region" tabindex="-1" id="filteroptions_{{idstring}}" aria-label="{{#str}} filter_heading, local_wunderbyte_table {{/str}}" class="wunderbyte_table_components bg-transparent p-0 mw-100 col-12 col-lg-auto mb-3 mb-lg-0 me-lg-3 mr-lg-3">
+                    <aside role="region" tabindex="-1" id="filteroptions_{{idstring}}" aria-label="{{#str}} filter_heading, local_wunderbyte_table {{/str}}" class="wunderbyte_table_components bg-transparent p-0 mw-100 col-12 col-lg-auto order-1 mb-3 mb-lg-0 me-lg-3 mr-lg-3">
                          {{! Fixed label above each filter. The closed filter shows "Select options", the name stays
                              in the button for screen readers. }}
                          {{< local_wunderbyte_table/component_filter }}
@@ -103,9 +109,6 @@
                          {{> local_wunderbyte_table/component_infinitescroll }}
                     </aside>
                     {{/filter}}
-                    <div class="ms-lg-auto ml-lg-auto">
-                         {{> local_wunderbyte_table/component_search }}
-                    </div>
                </div>
                <div class= "wunderbyteTableClass table-responsive {{uniqueid}}" id="a{{idstring}}">
                     {{> taskflowadapter_ksw/assignments_list }}
