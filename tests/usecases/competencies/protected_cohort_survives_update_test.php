@@ -21,6 +21,7 @@ use context_system;
 use core_competency\api;
 use core_competency\competency;
 use local_taskflow\event\rule_created_updated;
+use local_taskflow\local\compatibility\user_api;
 use local_taskflow\local\external_adapter\external_api_repository;
 use mod_booking\singleton_service;
 use tool_mocktesttime\time_mock;
@@ -222,7 +223,7 @@ final class protected_cohort_survives_update_test extends advanced_testcase {
         $user = $DB->get_record('user', ['id' => $user->id]);
         profile_load_custom_fields($user);
         $user->lastname = 'Changed';
-        user_update_user($user, false, true);
+        user_api::update_user($user, false, true);
     }
 
     /**

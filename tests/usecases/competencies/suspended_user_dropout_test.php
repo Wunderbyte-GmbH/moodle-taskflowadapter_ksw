@@ -17,6 +17,7 @@
 namespace taskflowadapter_ksw\usecases\competencies;
 
 use advanced_testcase;
+use local_taskflow\local\compatibility\user_api;
 use local_taskflow\local\external_adapter\external_api_base;
 use local_taskflow\local\external_adapter\external_api_repository;
 use local_taskflow\plugininfo\taskflowadapter;
@@ -248,7 +249,6 @@ final class suspended_user_dropout_test extends advanced_testcase {
      */
     public function test_suspended_user_is_dropped_out_and_not_assigned_again(): void {
         global $CFG, $DB;
-        require_once($CFG->dirroot . '/user/lib.php');
 
         $apidatamanager = external_api_repository::create($this->externaldata);
         $apidatamanager->process_incoming_data();
@@ -284,8 +284,8 @@ final class suspended_user_dropout_test extends advanced_testcase {
         assignments_facade::set_all_assignments_inactive($pauseduserid);
 
         // Both are suspended the way a web service does it.
-        user_update_user((object)['id' => $leaver->id, 'suspended' => 1], false);
-        user_update_user((object)['id' => $pauseduserid, 'suspended' => 1], false);
+        user_api::update_user((object)['id' => $leaver->id, 'suspended' => 1], false);
+        user_api::update_user((object)['id' => $pauseduserid, 'suspended' => 1], false);
         $plugingenerator->runtaskswithintime($cronlock, $lock, time());
 
         $assignment = $DB->get_record('local_taskflow_assignment', ['userid' => $leaver->id]);
@@ -333,7 +333,6 @@ final class suspended_user_dropout_test extends advanced_testcase {
      */
     public function test_unsuspended_user_is_assigned_again_with_new_period(): void {
         global $CFG, $DB;
-        require_once($CFG->dirroot . '/user/lib.php');
 
         $apidatamanager = external_api_repository::create($this->externaldata);
         $apidatamanager->process_incoming_data();
@@ -362,7 +361,7 @@ final class suspended_user_dropout_test extends advanced_testcase {
         $this->assertNotEmpty($original->duedate);
 
         // The user leaves.
-        user_update_user((object)['id' => $leaver->id, 'suspended' => 1], false);
+        user_api::update_user((object)['id' => $leaver->id, 'suspended' => 1], false);
         $plugingenerator->runtaskswithintime($cronlock, $lock, time());
 
         $assignment = $DB->get_record('local_taskflow_assignment', ['userid' => $leaver->id]);
@@ -375,7 +374,7 @@ final class suspended_user_dropout_test extends advanced_testcase {
         // 30 days later the user comes back.
         time_mock::set_mock_time(strtotime('+ 30 days', time()));
         $returntime = time();
-        user_update_user((object)['id' => $leaver->id, 'suspended' => 0], false);
+        user_api::update_user((object)['id' => $leaver->id, 'suspended' => 0], false);
         $plugingenerator->runtaskswithintime($cronlock, $lock, time());
 
         // The same assignment is revived, no second one is created.

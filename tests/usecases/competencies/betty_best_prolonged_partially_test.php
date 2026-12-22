@@ -17,6 +17,7 @@
 namespace taskflowadapter_ksw\usecases\competencies;
 
 use advanced_testcase;
+use local_taskflow\local\compatibility\user_api;
 use local_taskflow\local\external_adapter\external_api_repository;
 use taskflowadapter_standard\form\editassignment;
 use tool_mocktesttime\time_mock;
@@ -236,8 +237,7 @@ final class betty_best_prolonged_partially_test extends advanced_testcase {
         // 4 + partially completed and competency completed.
         $this->assertSame($initialcount + 5, $countafter);
 
-        require_once($CFG->dirroot . '/user/lib.php');
-        user_update_user((object)[
+        user_api::update_user((object)[
             'id' => $user2->id,
             'firstname' => 'UpdatedFirstName',
             'lastname' => 'UpdatedLastName',
@@ -256,8 +256,7 @@ final class betty_best_prolonged_partially_test extends advanced_testcase {
 
         $countbefore = count($assignmenthistory = $DB->get_records('local_taskflow_history', ['userid' => $user2->id]));
         // After the partial completion, we update the user profile.
-        require_once($CFG->dirroot . '/user/lib.php');
-        user_update_user((object)[
+        user_api::update_user((object)[
             'id' => $user2->id,
             'firstname' => 'UpdatedFirstName',
             'lastname' => 'UpdatedLastName',
