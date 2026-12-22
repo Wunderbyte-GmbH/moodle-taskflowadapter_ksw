@@ -22,7 +22,7 @@
     {
         "dropdown": {
             "id": "main-dropdown",
-            "class": "btn-outline-info font-weight-normal border-2",
+            "class": "btn-outline-info fw-normal font-weight-normal border-2",
             "items": [
                 {"label": "Option 1", "link": "#"},
                 {"label": "Option 2", "link": "#"}
@@ -32,7 +32,7 @@
 }}
 
 <div class="dropdown popover-region nav-link icon-no-margin" id="dropdown-{{dropdown.id}}-popoverregion">
-    <button id="dropdown-{{dropdown.id}}" type="button" class="btn {{dropdown.class}} dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+    <button id="dropdown-{{dropdown.id}}" type="button" class="btn {{dropdown.class}} dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
         {{#str}} quickaccess, taskflowadapter_ksw {{/str}}
     </button>
     <div class="dropdown-menu" aria-labelledby="dropdown-{{dropdown.id}}">
