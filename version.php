@@ -26,6 +26,6 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->version   = 2026090400;
-$plugin->requires  = 2024042200; // Requires this Moodle version. Current: Moodle 4.4.
+$plugin->requires  = 2024100700; // Requires this Moodle version. Current: Moodle 4.5.
 $plugin->component = 'taskflowadapter_ksw';
-$plugin->supported = [401, 405];
+$plugin->supported = [405, 503];
