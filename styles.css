@@ -1,0 +1,27 @@
+/* Assignments table (local_taskflow/assignments_list_container): the filters start at the left edge,
+   like the text above and below, and line up with the search. wunderbyte_table pads the filter columns,
+   the gap keeps them apart. */
+.tuines-filterrow .wunderbyteTableFilter.row {
+    --bs-gutter-x: 0;
+    gap: 1rem;
+}
+
+.tuines-filterrow .wunderbyteTableFilter .dd {
+    padding: 0;
+}
+
+/* Opened filter: the search is the first line of the menu. wunderbyte_table floats it over the button,
+   where it would cover the fixed label above the filter. */
+.tuines-filterrow .wunderbyteTableFilter .dropdown-menu .filtersearch {
+    position: static;
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: auto;
+}
+
+/* Opened filter: no floating label. wunderbyte_table shows it with an inline style when a filter is opened,
+   above the search field. The fixed label above the filter replaces it; the search field has its own aria-label. */
+.tuines-filterrow .wunderbyteTableFilter .dropdown-menu .labelsearch {
+    display: none !important; /* stylelint-disable-line declaration-no-important */
+}

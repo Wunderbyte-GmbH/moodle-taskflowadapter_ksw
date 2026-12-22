@@ -322,4 +322,77 @@ final class suspended_user_dropout_test extends advanced_testcase {
         $this->assertSame($firstruleid, (int)$assignment->ruleid);
         $this->assertSame($droppedout, (int)$assignment->status);
     }
+
+    /**
+     * A user who comes back is assigned again and starts a new period.
+     *
+     * @covers \taskflowadapter_ksw\observer
+     * @covers \taskflowadapter_ksw\local\leaver_assignments
+     * @covers \local_taskflow\local\assignment_process\assignments\assignments_controller
+     * @covers \local_taskflow\local\eventhandlers\core_user_created_updated
+     */
+    public function test_unsuspended_user_is_assigned_again_with_new_period(): void {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/user/lib.php');
+
+        $apidatamanager = external_api_repository::create($this->externaldata);
+        $apidatamanager->process_incoming_data();
+        $this->redirectEmails();
+
+        $cohorts = $DB->get_records('cohort');
+        $cohort = array_shift($cohorts);
+        $course = $this->set_db_course();
+        $messageids = $this->set_messages_db();
+
+        $lock = $this->createMock(\core\lock\lock::class);
+        $cronlock = $this->createMock(\core\lock\lock::class);
+        $plugingenerator = self::getDataGenerator()->get_plugin_generator('local_taskflow');
+
+        $ruleid = $this->create_and_run_rule((int)$cohort->id, (int)$course->id, $messageids);
+
+        $assigned = assignment_status_facade::get_status_identifier('assigned');
+        $droppedout = assignment_status_facade::get_status_identifier('droppedout');
+        $duration = 86400 * 420;
+
+        $leaver = $DB->get_record('user', ['firstname' => 'Betty']);
+        $original = $DB->get_record('local_taskflow_assignment', ['userid' => $leaver->id, 'ruleid' => $ruleid]);
+        $this->assertSame($assigned, (int)$original->status);
+        $this->assertNotEmpty($original->assigneddate);
+        $this->assertNotEmpty($original->periodstart);
+        $this->assertNotEmpty($original->duedate);
+
+        // The user leaves.
+        user_update_user((object)['id' => $leaver->id, 'suspended' => 1], false);
+        $plugingenerator->runtaskswithintime($cronlock, $lock, time());
+
+        $assignment = $DB->get_record('local_taskflow_assignment', ['userid' => $leaver->id]);
+        $this->assertSame($droppedout, (int)$assignment->status);
+        $this->assertSame(0, (int)$assignment->active);
+        $this->assertNull($assignment->duedate);
+        $this->assertNull($assignment->assigneddate);
+        $this->assertNull($assignment->periodstart);
+
+        // 30 days later the user comes back.
+        time_mock::set_mock_time(strtotime('+ 30 days', time()));
+        $returntime = time();
+        user_update_user((object)['id' => $leaver->id, 'suspended' => 0], false);
+        $plugingenerator->runtaskswithintime($cronlock, $lock, time());
+
+        // The same assignment is revived, no second one is created.
+        $assignments = $DB->get_records('local_taskflow_assignment', ['userid' => $leaver->id]);
+        $this->assertCount(1, $assignments);
+        $assignment = reset($assignments);
+        $this->assertSame((int)$original->id, (int)$assignment->id);
+        $this->assertSame($assigned, (int)$assignment->status);
+        $this->assertSame(1, (int)$assignment->active);
+
+        // Coming back starts a new period at the time of the return.
+        $this->assertNotNull($assignment->assigneddate, 'assigneddate is empty after the return');
+        $this->assertNotNull($assignment->periodstart, 'periodstart is empty after the return');
+        $this->assertNotNull($assignment->duedate, 'duedate is empty after the return');
+        $this->assertGreaterThanOrEqual($returntime, (int)$assignment->assigneddate);
+        $this->assertGreaterThanOrEqual($returntime, (int)$assignment->periodstart);
+        $this->assertSame((int)$assignment->periodstart + $duration, (int)$assignment->duedate);
+        $this->assertGreaterThan((int)$original->duedate, (int)$assignment->duedate);
+    }
 }
