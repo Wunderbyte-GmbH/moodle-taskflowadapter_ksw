@@ -1,0 +1,125 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template taskflowadapter_ksw/assignments_list_container
+
+    Container of the assignments table, based on local_wunderbyte_table/twtable_list_container.
+    Differences: there is no toggle (burger) button, the filters are always visible, and filters
+    and search share one row: filters on the left, search on the right.
+
+    Copy of local_taskflow/assignments_list_container that carries the Bootstrap 4 and the Bootstrap 5
+    name of every utility class, because KSW runs on Moodle 4.5 (Bootstrap 4). The space between filters
+    and search is a margin, as Bootstrap 4 has no gap utilities.
+
+    Classes required for JS:
+    * wunderbyte_table_container_<idstring>, wunderbyte_table_components (local_wunderbyte_table/init)
+
+    Data attributes required for JS:
+    * data-encodedtable
+
+    Context variables required for this template:
+    * See local_wunderbyte_table/twtable_list_container.
+
+    Example context (json):
+    {
+        "uniqueid": "uniqueid",
+        "idstring": "idstring",
+        "showfilterbutton": true,
+        "search": true,
+        "encodedtable": "encodedtable",
+        "filter": {
+            "categories": [
+                {
+                    "name": "Status",
+                    "columnname": "status",
+                    "default": true,
+                    "values": [
+                        {
+                            "value": "1",
+                            "key": "Assigned",
+                            "identifier": "idassigned",
+                            "category": "status",
+                            "checked": ""
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}}
+{{#norecords}}
+    <div class="norecordsfound">
+        <div class="alert alert-warning" role="alert">{{#str}} norecords, local_wunderbyte_table {{/str}}</div>
+    </div>
+{{/norecords}}
+{{^norecords}}
+     <div class="wunderbyte_table_container_{{idstring}} {{uniqueid}}{{!
+          }}{{#showfilterbutton}} wunderbyte_table_filter_on{{/showfilterbutton}}{{!
+          }}{{#nofilteratall}} nofilter{{/nofilteratall}} {{#scrolltocontainer}} wunderbyte_table_scroll_on{{/scrolltocontainer}} mt-2" data-encodedtable="{{encodedtable}}">
+          <div class="container-fluid mw-100">
+               <div class="row mb-2">
+                    <div class="col-md-4">
+                         <div class="d-flex">
+                              {{> local_wunderbyte_table/component_reload }}
+                              {{> local_wunderbyte_table/component_edit }}
+                         </div>
+                    </div>
+                    <div class="col-md-8 text-end text-right align-self-end">
+                         {{> local_wunderbyte_table/component_spinner }}
+                         {{> local_wunderbyte_table/component_switchtemplates }}
+                         {{> local_wunderbyte_table/component_sort }}
+                    </div>
+               </div>
+               <div>
+                    {{^showdownloadbuttonatbottom}}
+                    {{> local_wunderbyte_table/component_print }}
+                    {{/showdownloadbuttonatbottom}}
+               </div>
+          </div>
+          <div class="wunderbyte_table_container showontop {{uniqueid}}">
+               {{! Filters (left) and search (right) in one row. The space between them adapts to the width.
+                    Below lg the filters take the full width and the search goes underneath. }}
+               <div class="tuines-filterrow d-flex flex-wrap align-items-end justify-content-between mb-3">
+                    {{#filter}}
+                    {{! The filters are a named region (MUSI-965, PDF 67). The aside tag stays for the CSS and JS. }}
+                    <aside role="region" tabindex="-1" id="filteroptions_{{idstring}}" aria-label="{{#str}} filter_heading, local_wunderbyte_table {{/str}}" class="wunderbyte_table_components bg-transparent p-0 mw-100 col-12 col-lg-auto mb-3 mb-lg-0 me-lg-3 mr-lg-3">
+                         {{! Fixed label above each filter. The closed filter shows "Select options", the name stays
+                             in the button for screen readers. }}
+                         {{< local_wunderbyte_table/component_filter }}
+                              {{$wbtfilterlabel}}<span class="d-block fw-bold font-weight-bold mb-1" aria-hidden="true">{{name}}</span>{{/wbtfilterlabel}}
+                              {{$wbtfilterbuttoncontent}}<span class="visually-hidden sr-only">{{name}}</span><span aria-hidden="true">{{#str}} selectoptions, local_taskflow {{/str}}</span>{{/wbtfilterbuttoncontent}}
+                         {{/ local_wunderbyte_table/component_filter }}
+                         {{> local_wunderbyte_table/component_infinitescroll }}
+                    </aside>
+                    {{/filter}}
+                    <div class="ms-lg-auto ml-lg-auto">
+                         {{> local_wunderbyte_table/component_search }}
+                    </div>
+               </div>
+               <div class= "wunderbyteTableClass table-responsive {{uniqueid}}" id="a{{idstring}}">
+                    {{> taskflowadapter_ksw/assignments_list }}
+               </div>
+          </div>
+          {{#showdownloadbuttonatbottom}}
+          <div class="ms-2 ml-2">
+               {{> local_wunderbyte_table/component_print }}
+          </div>
+          {{/showdownloadbuttonatbottom}}
+    </div>
+    {{#js}}
+        require(['local_wunderbyte_table/init'], function(init) {
+            init.init('{{idstring}}', '{{encodedtable}}');
+        });
+    {{/js}}
+{{/norecords}}

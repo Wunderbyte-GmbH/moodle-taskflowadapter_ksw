@@ -44,7 +44,8 @@ class assignments_table extends base_assignments_table {
     public function __construct($uniqueid) {
         parent::__construct($uniqueid);
         // Filters always visible, in one row with the search (no toggle button).
-        // The template lives in local_taskflow, because wunderbyte_table looks up the container in the plugin path.
-        $this->tabletemplate = 'local_taskflow/assignments_list';
+        // Own copy of the local_taskflow template with Bootstrap 4 and 5 classes. The table is lazy loaded,
+        // so wunderbyte_table renders the container (assignments_list_container) in the browser.
+        $this->tabletemplate = 'taskflowadapter_ksw/assignments_list';
     }
 }
